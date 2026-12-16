@@ -7,13 +7,10 @@ output "cluster_endpoint" {
 }
 
 output "cluster_ca" {
-  value = module.eks.cluster_certificate_authority_data
+  value     = module.eks.cluster_certificate_authority_data
+  sensitive = true
 }
 
 output "eks_record_fqdn" {
-  value = "eks.${aws_route53_zone.flask_dns.name}"
-}
-
-output "aks_record_fqdn" {
-  value = "aks.${aws_route53_zone.flask_dns.name}"
+  value = var.enable_dns ? aws_route53_record.eks_record[0].fqdn : null
 }

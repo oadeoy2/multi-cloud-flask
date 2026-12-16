@@ -1,4 +1,3 @@
-```gitignore
 __pycache__/
 *.pyc
 *.pyo
@@ -13,6 +12,7 @@ docker-compose.override.yml
 .env.*
 .vscode/
 .idea/
+.venv/
 
 node_modules/
 

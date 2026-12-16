@@ -1,4 +1,5 @@
 replicaCount: 2
+revisionHistoryLimit: 3
 
 image:
   repository: ""
@@ -10,18 +11,34 @@ service:
   port: 80
   targetPort: 5000
 
-resources: {}
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
 
 autoscaling:
-  enabled: false
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
 
 nodeSelector: {}
 tolerations: []
 affinity: []
 
 serviceAccount:
-  create: false
-  name: ""
+  create: true
+  name: "flask-app"
   automount: false
 
 ingress:

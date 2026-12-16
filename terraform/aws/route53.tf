@@ -1,26 +1,17 @@
-# Hosted Zone
-resource "aws_route53_zone" "flask_dns" {
-  name = "inthecloudforall.com"
+data "aws_route53_zone" "selected" {
+  count = var.enable_dns ? 1 : 0
+  name  = var.dns_zone_name
 }
 
-# EKS Record - Alias to AWS Load Balancer
 resource "aws_route53_record" "eks_record" {
-  zone_id = aws_route53_zone.flask_dns.zone_id
-  name    = "eks.inthecloudforall.com"
+  count   = var.enable_dns ? 1 : 0
+  zone_id = data.aws_route53_zone.selected[0].zone_id
+  name    = "eks.${var.dns_zone_name}"
   type    = "A"
 
   alias {
-    name                   = var.eks_elb_dns_name       # e.g. a8c2ac4c.elb.amazonaws.com
-    zone_id                = var.eks_elb_zone_id         # e.g. Z35SXDOTRQ7X7K
+    name                   = var.eks_elb_dns_name
+    zone_id                = var.eks_elb_zone_id
     evaluate_target_health = true
   }
-}
-
-# AKS Record - A record to Azure LoadBalancer IP
-resource "aws_route53_record" "aks_record" {
-  zone_id = aws_route53_zone.flask_dns.zone_id
-  name    = "aks.inthecloudforall.com"
-  type    = "A"
-  ttl     = 300
-  records = ["134.33.175.184"] # e.g. 134.33.175.184
 }
