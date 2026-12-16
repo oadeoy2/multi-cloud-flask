@@ -6,7 +6,7 @@ resource "aws_ecr_repository" "flask_app" {
   }
 
   tags = {
-    Project = "MultiCloud"
+    Project     = "MultiCloud"
     Environment = terraform.workspace
   }
 }
