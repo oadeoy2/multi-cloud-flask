@@ -3,10 +3,10 @@ resource "azurerm_container_registry" "flask_acr" {
   resource_group_name = azurerm_resource_group.rg.name
   location            = var.location
   sku                 = "Basic"
-  admin_enabled       = true
+  admin_enabled       = false
 
   tags = {
-    Project = "MultiCloud"
+    Project     = "MultiCloud"
     Environment = terraform.workspace
   }
 }

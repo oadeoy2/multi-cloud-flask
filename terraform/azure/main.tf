@@ -25,11 +25,23 @@ resource "azurerm_kubernetes_cluster" "aks" {
 
   default_node_pool {
     name                = "default"
-    node_count          = 2
+    enable_auto_scaling = true
+    min_count           = 2
+    max_count           = 3
     vm_size             = "Standard_D2s_v3"
     type                = "VirtualMachineScaleSets"
     os_disk_type        = "Managed"
     os_disk_size_gb     = 30
+    vnet_subnet_id      = azurerm_subnet.subnet.id
+  }
+
+  local_account_disabled    = true
+  oidc_issuer_enabled       = true
+  workload_identity_enabled = true
+
+  azure_active_directory_role_based_access_control {
+    managed            = true
+    azure_rbac_enabled = true
   }
 
   identity {
@@ -38,6 +50,11 @@ resource "azurerm_kubernetes_cluster" "aks" {
 
   network_profile {
     network_plugin = "azure"
+    network_policy = "azure"
+  }
+
+  key_vault_secrets_provider {
+    secret_rotation_enabled = true
   }
 
   tags = {
