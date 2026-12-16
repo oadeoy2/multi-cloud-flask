@@ -84,7 +84,7 @@ jobs:
           exit 1
 
       - name: Scan image and publish findings
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: multi-cloud-flask:${{ github.sha }}
           format: table
@@ -115,7 +115,7 @@ jobs:
           terraform_version: ${{ env.TF_VERSION }}
 
       - name: Check formatting
-        run: terraform -chdir=terraform/${{ matrix.cloud }} fmt -check -recursive
+        run: terraform -chdir=terraform/${{ matrix.cloud }} fmt -check -diff -recursive
 
       - name: Initialize without remote state
         run: terraform -chdir=terraform/${{ matrix.cloud }} init -backend=false -input=false
