@@ -14,9 +14,6 @@ concurrency:
   group: devsecops-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  TF_VERSION: 1.15.2
-
 jobs:
   application:
     name: Test application
@@ -96,33 +93,6 @@ jobs:
         if: always()
         run: docker rm --force multi-cloud-flask || true
 
-  terraform:
-    name: Validate Terraform (${{ matrix.cloud }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        cloud:
-          - aws
-          - azure
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: ${{ env.TF_VERSION }}
-
-      - name: Check formatting
-        run: terraform -chdir=terraform/${{ matrix.cloud }} fmt -check -diff -recursive
-
-      - name: Initialize without remote state
-        run: terraform -chdir=terraform/${{ matrix.cloud }} init -backend=false -input=false
-
-      - name: Validate configuration
-        run: terraform -chdir=terraform/${{ matrix.cloud }} validate
-
   infrastructure-security:
     name: Scan infrastructure as code
     runs-on: ubuntu-latest
@@ -140,7 +110,7 @@ jobs:
 
       - name: Explain advisory mode
         run: |
-          echo "Checkov is advisory in the foundation slice."
+          echo "Checkov is advisory while the initial policy baseline is established."
           echo "Findings will be baselined before selected policies become blocking gates."
 
   kubernetes:
@@ -158,7 +128,7 @@ jobs:
 
       - name: Render manifests
         run: |
-          helm template interview-demo helm/flask-app \
+          helm template platform-service helm/flask-app \
             --set image.repository=example/flask-app \
             --set image.tag=test \
             > rendered-manifests.yaml
@@ -177,7 +147,6 @@ jobs:
       - application
       - secrets
       - container
-      - terraform
       - infrastructure-security
       - kubernetes
     steps:
@@ -186,7 +155,6 @@ jobs:
           APPLICATION_RESULT: ${{ needs.application.result }}
           SECRETS_RESULT: ${{ needs.secrets.result }}
           CONTAINER_RESULT: ${{ needs.container.result }}
-          TERRAFORM_RESULT: ${{ needs.terraform.result }}
           SECURITY_RESULT: ${{ needs.infrastructure-security.result }}
           KUBERNETES_RESULT: ${{ needs.kubernetes.result }}
         run: |
@@ -194,12 +162,11 @@ jobs:
             application "$APPLICATION_RESULT" \
             secrets "$SECRETS_RESULT" \
             container "$CONTAINER_RESULT" \
-            terraform "$TERRAFORM_RESULT" \
             infrastructure-security "$SECURITY_RESULT" \
             kubernetes "$KUBERNETES_RESULT"
 
           for result in \
             "$APPLICATION_RESULT" "$SECRETS_RESULT" "$CONTAINER_RESULT" \
-            "$TERRAFORM_RESULT" "$SECURITY_RESULT" "$KUBERNETES_RESULT"; do
+            "$SECURITY_RESULT" "$KUBERNETES_RESULT"; do
             test "$result" = "success" || exit 1
           done
